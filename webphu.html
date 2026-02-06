@@ -1,0 +1,257 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quà tặng</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        .heart {
+            position: fixed;
+            top: -10px;
+            font-size: 20px;
+            color: #ff4d6d;
+            user-select: none;
+            z-index: 9999;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-50px);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        body {
+            background-image: url('images/anh-vtth-2.jpg');
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            background-position: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .custom-container {
+            background-color: rgba(255, 255, 255, 0.85);
+            padding: 40px;
+            border-radius: 30px;
+            display: inline-block;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            backdrop-filter: blur(5px);
+        }
+
+        .gift-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        .gift-box {
+            background: white;
+            border: 2px solid #ff4d6d;
+            border-radius: 20px;
+            padding: 20px;
+            font-size: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+            .gift-box span {
+                font-size: 16px;
+                color: #ff4d6d;
+                font-weight: bold;
+                margin-top: 10px;
+            }
+
+            .gift-box:hover {
+                transform: scale(1.1) rotate(5deg);
+                background-color: #fff0f3;
+            }
+
+            .gift-box:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+                transform: none;
+                box-shadow: none;
+            }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .custom-modal-box {
+            background: white;
+            padding: 40px;
+            border-radius: 30px;
+            text-align: center;
+            max-width: 450px;
+            border: 3px solid #ff4d6d;
+        }
+
+        .close-modal-btn,
+        .reset-modal-btn {
+            background: #ff4d6d;
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 25px;
+        }
+
+            .close-modal-btn:hover,
+            .reset-modal-btn:hover {
+                background: #ff1a4a;
+            }
+
+        .reset-btn {
+            display: none;
+            background: #ff4d6d;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="text-center">
+        <div class="custom-container mt-5">
+            <h1 class="display-4">Bây giờ thì chọn quà eim nhé ❤️❤️❤️</h1>
+            <div class="button-area">
+                <p class="text-muted">Nhấn vào từng hộp quà để xem bất ngờ eim nhé</p>
+
+                <div class="gift-container mt-4">
+                    <button type="button" class="gift-box"
+                            onclick="showGift('Một buổi đi chơi ở bất cứ đâu em chọn 🌸')">
+                        🎁 <span>Quà 1</span>
+                    </button>
+
+                    <button type="button" class="gift-box"
+                            onclick="showGift('Một món quà như vòng tay, dây chuyền, túi xách 😊')">
+                        🎁 <span>Quà 2</span>
+                    </button>
+
+                    <button type="button" class="gift-box"
+                            onclick="showGift('Trẻ con mới chọn, em lấy cả 2 luôn nhé! 😘')">
+                        🎁 <span>Quà 3</span>
+                    </button>
+                </div>
+
+                <div class="mt-4 text-center">
+                    <button type="button" id="resetBtn" class="reset-btn" onclick="resetGifts()">
+                        🔄 Chọn lại
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="customModalOverlay" class="modal-overlay">
+        <div class="custom-modal-box">
+            <h3>❤️ Món quà từ người eo tương lai gửi em ❤️</h3>
+            <p id="modalBodyText"></p>
+
+            <!-- NÚT 2 NÚT BÊN NHAU -->
+            <div class="d-flex justify-content-center gap-3 mt-3">
+                <button type="button" class="close-modal-btn" onclick="confirmGift()">
+                    Xác nhận rất thích món quà này !
+                </button>
+
+                <button type="button" class="reset-modal-btn" onclick="chooseAgain()">
+                    Cho chọn lại đi mà
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        function showGift(message) {
+            document.getElementById("customModalOverlay").style.display = "flex";
+            document.getElementById("modalBodyText").innerText = message;
+
+            document.querySelectorAll(".gift-box").forEach(btn => {
+                btn.disabled = true;
+            });
+
+            document.getElementById("resetBtn").style.display = "inline-block";
+        }
+
+        // Ấn "Xác nhận rất thích"
+        function confirmGift() {
+            document.getElementById("customModalOverlay").style.display = "none";
+            // Giữ nguyên trạng thái disable
+        }
+
+        // Ấn "Cho chọn lại đi mà"
+        function chooseAgain() {
+            document.getElementById("customModalOverlay").style.display = "none";
+
+            // Mở khóa lại các hộp quà
+            document.querySelectorAll(".gift-box").forEach(btn => {
+                btn.disabled = false;
+            });
+
+            // Hiện nút "Chọn lại"
+            document.getElementById("resetBtn").style.display = "inline-block";
+        }
+
+        function resetGifts() {
+            document.getElementById("customModalOverlay").style.display = "none";
+
+            document.querySelectorAll(".gift-box").forEach(btn => {
+                btn.disabled = false;
+            });
+
+            document.getElementById("resetBtn").style.display = "none";
+        }
+
+        // TRÁI TIM RƠI
+        function createHeart() {
+            const heart = document.createElement("div");
+            heart.classList.add("heart");
+            heart.innerHTML = "❤️";
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.animationDuration = Math.random() * 3 + 2 + "s";
+            heart.style.opacity = Math.random();
+            heart.style.fontSize = Math.random() * 10 + 15 + "px";
+
+            document.body.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 5000);
+        }
+
+        setInterval(createHeart, 300);
+    </script>
+
+</body>
+</html>
